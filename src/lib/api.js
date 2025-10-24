@@ -56,15 +56,24 @@ export async function placeOrder(payload){
   const { data, error } = await supabase.rpc('create_order_with_items', payload)
   if(error) throw error; return data
 }
-export async function fetchKitchenOrders(){
-  const { data, error } = await supabase.from('orders_view')
-    .select('*').neq('status','paid').order('created_at',{ascending:true})
-  if(error) throw error; return data
+// ... imports เดิม
+
+export async function fetchKitchenOrders() {
+  const { data, error } = await supabase
+    .from("orders_view")     // ✅ ต้องชื่อ orders_view
+    .select("*")
+    .order("order_id", { ascending: true });
+  if (error) throw error;
+  return data || [];
 }
+
+
 export async function updateOrderStatus(order_id, status){
   const { error } = await supabase.from('orders').update({ status }).eq('id', order_id)
-  if(error) throw error; return true
+  if (error) throw error
+  return true
 }
+
 export async function reportDaily(from, to){
   const { data, error } = await supabase.rpc('report_daily', { from_date: from, to_date: to })
   if(error) throw error; return data
@@ -73,3 +82,5 @@ export async function reportMonthly(year){
   const { data, error } = await supabase.rpc('report_monthly', { y: year })
   if(error) throw error; return data
 }
+
+
