@@ -52,10 +52,14 @@ export async function deleteProduct(id){
   if(error) throw error; return true
 }
 
+// api.js
 export async function placeOrder(payload){
-  const { data, error } = await supabase.rpc('create_order_with_items', payload)
-  if(error) throw error; return data
+  const clean = { ...payload, table_id: Number(String(payload.table_id).replace(':','')) }
+  const { data, error } = await supabase.rpc('create_order_with_items', clean)
+  if (error) throw error
+  return data
 }
+
 // ... imports เดิม
 
 export async function fetchKitchenOrders() {
